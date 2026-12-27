@@ -9,6 +9,7 @@
 ### Fixed
 
 - The README told you to `require` the published `routes/keystone-api.php` from `routes/api.php`. Laravel already prefixes that file with `/api`, so the routes answered at `/api/api/roles`. The README now says to register the file from the `then:` callback in `bootstrap/app.php`, and the comment in `routes/api.php` says the same. No code changed. (KEYS-1)
+- On a fresh database, an app whose users table migration is dated after 2024-01-01 ran Keystone's first migration before the table existed and failed with a raw "no such table" error. The migration now throws a `LogicException` that names the table, and the README (Step 3) explains how to run the users migration first. Keystone's migration file names are unchanged. (KEYS-4)
 
 ---
 

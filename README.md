@@ -72,6 +72,18 @@ the roles, permissions, and assignment tables always carry `tenant_id`, and in s
 it stays NULL. You can turn multi-tenancy on or off later without a migration (see
 [Multi-Tenancy](#multi-tenancy)).
 
+**Migrations run before your users table.** Keystone's migration files are dated `2024_01_01`, and
+the first one alters your users table. Laravel's default users migration
+(`0001_01_01_000000_create_users_table`) and any dated before 2024-01-01 run first, so nothing is
+needed. If your users migration is dated later, a *fresh* database fails with `Keystone's migrations
+need the 'users' table to exist first`. Databases that already have the users table are not
+affected. On a fresh database, run your users migration first, then the rest:
+
+```bash
+php artisan migrate --path=database/migrations/<your_users_table_migration>.php
+php artisan migrate
+```
+
 ### Step 4: Seed Demo Data (Optional)
 
 ```bash
