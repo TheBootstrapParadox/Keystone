@@ -17,6 +17,12 @@ return new class extends Migration
             ?? throw new LogicException('Keystone could not determine the user model. Set keystone.user.model or auth.providers.users.model.');
         $tableName = (new $authenticatable)->getTable();
 
+        // Keystone's files are dated 2024_01_01, so an app whose users table
+        // migration is dated later reaches this one first on a fresh database
+        if (! Schema::hasTable($tableName)) {
+            throw new LogicException("Keystone's migrations need the '{$tableName}' table to exist first, and it does not. Create it before Keystone's migrations run (see \"Migrations run before your users table\" in the README).");
+        }
+
         // Added whether or not multi-tenancy is enabled, so turning it on or off
         // never needs a schema change (the column is NULL in single-tenant mode)
         if (Schema::hasColumn($tableName, 'tenant_id')) {

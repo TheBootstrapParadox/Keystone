@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | These are example API routes for the BSPDX Keystone package.
-| Copy these routes to your routes/api.php file and customize as needed.
+| Publish this file (keystone-routes tag) and register it from the `then:`
+| callback in bootstrap/app.php. Do not require it from routes/api.php: Laravel
+| already prefixes that file with /api, and the prefix below would double it.
 |
 | Keystone does not require or assume Sanctum — it's shown below only as
 | the most common choice. Protect this group with whatever auth guard

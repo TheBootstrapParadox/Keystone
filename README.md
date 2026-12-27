@@ -72,6 +72,18 @@ the roles, permissions, and assignment tables always carry `tenant_id`, and in s
 it stays NULL. You can turn multi-tenancy on or off later without a migration (see
 [Multi-Tenancy](#multi-tenancy)).
 
+**Migrations run before your users table.** Keystone's migration files are dated `2024_01_01`, and
+the first one alters your users table. Laravel's default users migration
+(`0001_01_01_000000_create_users_table`) and any dated before 2024-01-01 run first, so nothing is
+needed. If your users migration is dated later, a *fresh* database fails with `Keystone's migrations
+need the 'users' table to exist first`. Databases that already have the users table are not
+affected. On a fresh database, run your users migration first, then the rest:
+
+```bash
+php artisan migrate --path=database/migrations/<your_users_table_migration>.php
+php artisan migrate
+```
+
 ### Step 4: Seed Demo Data (Optional)
 
 ```bash
@@ -134,9 +146,18 @@ examples, and migration guides.
 
 ### Guards
 
-Whenever you don't pass a guard, Keystone uses your application's default guard
-(`auth.defaults.guard`) — when creating roles and permissions, checking them, and resolving
-names. Pass a guard explicitly (`$user->hasPermissionTo('edit-posts', 'api')`) to use another.
+Whenever you don't pass a guard, Keystone uses the default guard: `keystone.guard` when you set
+it, otherwise your application's `auth.defaults.guard`. It applies when creating roles and
+permissions, checking them, and resolving names. Pass a guard explicitly
+(`$user->hasPermissionTo('edit-posts', 'api')`) to use another.
+
+```php
+// config/keystone.php, or KEYSTONE_GUARD in .env
+'guard' => 'web',
+```
+
+Set it when your default guard isn't the guard your roles and permissions are stored on. Keystone
+doesn't check the name against `auth.guards`.
 
 ## Usage
 
@@ -247,10 +268,23 @@ require __DIR__.'/keystone-web.php';
 
 **API Routes** (`routes/keystone-api.php`):
 
+The published file already carries the `/api` prefix and its own middleware (`auth`, `throttle`,
+route-model binding). Register it with the `then:` callback in `bootstrap/app.php`:
+
 ```php
-// Include in your routes/api.php
-require __DIR__.'/keystone-api.php';
+->withRouting(
+    web: __DIR__.'/../routes/web.php',
+    commands: __DIR__.'/../routes/console.php',
+    then: function () {
+        require base_path('routes/keystone-api.php');
+    },
+)
 ```
+
+Don't `require` it from `routes/api.php`: Laravel already prefixes everything in that file with
+`/api`, so the routes would answer at `/api/api/roles`. Don't `require` it from `routes/web.php`
+either: the `web` group adds CSRF protection, which rejects token-authenticated `POST`, `PUT`, and
+`DELETE` calls. If you want a different prefix or middleware, edit the published file.
 
 ### Middleware
 
