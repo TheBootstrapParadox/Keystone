@@ -247,10 +247,23 @@ require __DIR__.'/keystone-web.php';
 
 **API Routes** (`routes/keystone-api.php`):
 
+The published file already carries the `/api` prefix and its own middleware (`auth`, `throttle`,
+route-model binding). Register it with the `then:` callback in `bootstrap/app.php`:
+
 ```php
-// Include in your routes/api.php
-require __DIR__.'/keystone-api.php';
+->withRouting(
+    web: __DIR__.'/../routes/web.php',
+    commands: __DIR__.'/../routes/console.php',
+    then: function () {
+        require base_path('routes/keystone-api.php');
+    },
+)
 ```
+
+Don't `require` it from `routes/api.php`: Laravel already prefixes everything in that file with
+`/api`, so the routes would answer at `/api/api/roles`. Don't `require` it from `routes/web.php`
+either: the `web` group adds CSRF protection, which rejects token-authenticated `POST`, `PUT`, and
+`DELETE` calls. If you want a different prefix or middleware, edit the published file.
 
 ### Middleware
 

@@ -4,6 +4,14 @@
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- The README told you to `require` the published `routes/keystone-api.php` from `routes/api.php`. Laravel already prefixes that file with `/api`, so the routes answered at `/api/api/roles`. The README now says to register the file from the `then:` callback in `bootstrap/app.php`, and the comment in `routes/api.php` says the same. No code changed. (KEYS-1)
+
+---
+
 ## [1.0.0-rc.1] - 2026-10-25
 
 Hardening for the 1.0 release candidate. This release contains several **security fixes** and a number of **breaking changes**; read [UPGRADING.md](UPGRADING.md) before updating.

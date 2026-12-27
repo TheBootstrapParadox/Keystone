@@ -62,6 +62,30 @@ class RouteLoadingTest extends TestCase
         $this->assertFalse(KeystoneRole::whereKey($role->id)->exists());
     }
 
+    #[Test]
+    public function the_file_registered_from_the_then_callback_answers_under_api()
+    {
+        // `then:` in bootstrap/app.php runs the file with no surrounding group
+        Route::setRoutes(new RouteCollection);
+        require base_path('routes/api.php');
+
+        $uris = collect(Route::getRoutes()->getRoutes())->map->uri();
+        $this->assertContains('api/roles', $uris);
+        $this->assertNotContains('api/api/roles', $uris);
+    }
+
+    #[Test]
+    public function the_file_inside_laravels_api_prefix_group_doubles_the_prefix()
+    {
+        // Why the README says not to require it from routes/api.php: the
+        // framework mounts that file with Route::prefix('api') already.
+        Route::setRoutes(new RouteCollection);
+        Route::middleware('api')->prefix('api')->group(base_path('routes/api.php'));
+
+        $uris = collect(Route::getRoutes()->getRoutes())->map->uri();
+        $this->assertContains('api/api/roles', $uris);
+    }
+
     private function loadPackageRoutes(): void
     {
         config(['keystone.load_routes' => true]);
