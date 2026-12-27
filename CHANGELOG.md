@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `keystone.guard` setting (env `KEYSTONE_GUARD`, default `null`). When set, it is the guard Keystone uses wherever a caller names none, ahead of `auth.defaults.guard`. An app whose default guard isn't the guard its roles and permissions are stored on (rc.1 follows `auth.defaults.guard`) can set it to `web` instead of moving rows. An explicit guard still wins, and the name is not checked against `auth.guards`. Not breaking: unset, Keystone behaves as in rc.1. ([UPGRADING](UPGRADING.md#9-default-guard-is-keystoneguard-else-authdefaultsguard), KEYS-7)
+
 ### Fixed
 
 - The README told you to `require` the published `routes/keystone-api.php` from `routes/api.php`. Laravel already prefixes that file with `/api`, so the routes answered at `/api/api/roles`. The README now says to register the file from the `then:` callback in `bootstrap/app.php`, and the comment in `routes/api.php` says the same. No code changed. (KEYS-1)

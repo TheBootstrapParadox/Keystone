@@ -12,7 +12,7 @@ This release closes several security holes in Keystone's authorization and freez
 - [6. Super-admin must be a global role](#6-super-admin-must-be-a-global-role)
 - [7. Gate callback defers to your policies](#7-gate-callback-defers-to-your-policies)
 - [8. Gate callback runs in queues and commands](#8-gate-callback-runs-in-queues-and-commands)
-- [9. Default guard is `auth.defaults.guard`](#9-default-guard-is-authdefaultsguard)
+- [9. Default guard is `keystone.guard`, else `auth.defaults.guard`](#9-default-guard-is-keystoneguard-else-authdefaultsguard)
 - [10. `hasDirectPermission()` is literal for super-admins](#10-hasdirectpermission-is-literal-for-super-admins)
 - [11. Demo users moved to `KeystoneDemoUserSeeder`](#11-demo-users-moved-to-keystonedemouserseeder)
 - [12. `load_routes` loads the API routes only](#12-load_routes-loads-the-api-routes-only)
@@ -149,7 +149,7 @@ If no policy or gate exists for the ability, a user without the permission is st
 
 Keystone used to skip Gate registration whenever the app ran in the console outside tests, so `can('some-permission')` in a queue worker ignored Keystone. It's now registered everywhere, and those checks now honor Keystone permissions. If a job worked only because of the old behavior, update it.
 
-### 9. Default guard is `auth.defaults.guard`
+### 9. Default guard is `keystone.guard`, else `auth.defaults.guard`
 
 **Affects:** apps whose `auth.defaults.guard` isn't `web` (for example `api` or `sanctum`).
 
@@ -157,7 +157,7 @@ Everywhere a guard isn't given, Keystone used a mix of hard-coded `'web'` and th
 
 Names given to assignment methods (`assignRole('editor')`) now resolve only among rows on the default guard. Pass a model instance to assign a role or permission on another guard. The console commands (`--guard`) and the management API resolve a role's permission names on that role's guard.
 
-**What to do:** if your default guard isn't `web`, either move existing rows to it:
+**What to do:** if your default guard isn't `web`, the simplest fix is to tell Keystone which guard to use. Set `keystone.guard` (or `KEYSTONE_GUARD` in `.env`) to the guard your rows are on, for example `web`. It applies wherever no guard is passed and leaves `auth.defaults.guard` alone. Set it before you create new rows, so one name doesn't end up on two guards. Or move existing rows to your default guard:
 
 ```sql
 UPDATE roles SET guard_name = 'api' WHERE guard_name = 'web';
@@ -165,6 +165,8 @@ UPDATE permissions SET guard_name = 'api' WHERE guard_name = 'web';
 ```
 
 or pass the guard explicitly: `$user->hasPermissionTo('edit-posts', 'web')`.
+
+The setting is new in 1.0.0-rc.2. It defaults to `null`, which keeps the behavior described above.
 
 ### 10. `hasDirectPermission()` is literal for super-admins
 

@@ -33,6 +33,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default Guard
+    |--------------------------------------------------------------------------
+    |
+    | The guard Keystone uses wherever a caller does not name one: creating
+    | roles and permissions, checking them, resolving names, the super-admin
+    | check, the console commands, and the management API.
+    |
+    | Default: null, meaning auth.defaults.guard. Set it (for example to
+    | 'web') when your application's default guard is not the guard your
+    | roles and permissions are stored on. A guard passed explicitly always
+    | wins. The name is not checked against auth.guards.
+    |
+    */
+
+    'guard' => env('KEYSTONE_GUARD'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Feature Flags
     |--------------------------------------------------------------------------
     |

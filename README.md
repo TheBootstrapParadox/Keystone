@@ -146,9 +146,18 @@ examples, and migration guides.
 
 ### Guards
 
-Whenever you don't pass a guard, Keystone uses your application's default guard
-(`auth.defaults.guard`) — when creating roles and permissions, checking them, and resolving
-names. Pass a guard explicitly (`$user->hasPermissionTo('edit-posts', 'api')`) to use another.
+Whenever you don't pass a guard, Keystone uses the default guard: `keystone.guard` when you set
+it, otherwise your application's `auth.defaults.guard`. It applies when creating roles and
+permissions, checking them, and resolving names. Pass a guard explicitly
+(`$user->hasPermissionTo('edit-posts', 'api')`) to use another.
+
+```php
+// config/keystone.php, or KEYSTONE_GUARD in .env
+'guard' => 'web',
+```
+
+Set it when your default guard isn't the guard your roles and permissions are stored on. Keystone
+doesn't check the name against `auth.guards`.
 
 ## Usage
 
