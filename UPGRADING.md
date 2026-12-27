@@ -1,5 +1,13 @@
 # Upgrading
 
+## Upgrading to 1.0.0-rc.2
+
+Nothing is required. rc.2 adds one setting and fixes two install problems; an app that changes nothing behaves as it did on rc.1.
+
+- **`keystone.guard` (new, optional).** rc.1 made every unnamed guard follow `auth.defaults.guard`. If your default guard isn't the guard your roles and permissions are stored on, set `keystone.guard` (or `KEYSTONE_GUARD` in `.env`) to that guard, for example `web`, instead of moving rows. Set it before you create new rows. See [section 9](#9-default-guard-is-keystoneguard-else-authdefaultsguard).
+- **Published API routes.** If you `require` the published `routes/keystone-api.php` from `routes/api.php`, its routes answer at `/api/api/...`. Register the file from `then:` in `bootstrap/app.php` instead, as the README now says. Apps that load the routes with `keystone.load_routes` are not affected.
+- **Fresh databases.** If your users table migration is dated after 2024-01-01, a fresh `php artisan migrate` now stops with a message naming the table, instead of a raw "no such table" error. Run your users migration first (README, Step 3). Databases that already have the users table are not affected.
+
 ## Upgrading to 1.0.0-rc.1
 
 This release closes several security holes in Keystone's authorization and freezes its public API and schema for 1.0. Fixing them changed behavior you may rely on. Start with sections 1–3, which apply to every app, then work through each other section that applies to yours. [CHANGELOG.md](CHANGELOG.md) has the full list of changes.

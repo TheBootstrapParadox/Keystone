@@ -4,7 +4,9 @@
 
 ---
 
-## [Unreleased]
+## [1.0.0-rc.2] - 2026-12-27
+
+Small follow-up to 1.0.0-rc.1. It adds one setting and fixes two install problems. Nothing here is breaking, and an app that does nothing behaves as it did on rc.1. See [UPGRADING.md](UPGRADING.md#upgrading-to-100-rc2).
 
 ### Added
 
@@ -14,6 +16,10 @@
 
 - The README told you to `require` the published `routes/keystone-api.php` from `routes/api.php`. Laravel already prefixes that file with `/api`, so the routes answered at `/api/api/roles`. The README now says to register the file from the `then:` callback in `bootstrap/app.php`, and the comment in `routes/api.php` says the same. No code changed. (KEYS-1)
 - On a fresh database, an app whose users table migration is dated after 2024-01-01 ran Keystone's first migration before the table existed and failed with a raw "no such table" error. The migration now throws a `LogicException` that names the table, and the README (Step 3) explains how to run the users migration first. Keystone's migration file names are unchanged. (KEYS-4)
+
+### Testing
+
+- ✅ All 318 tests passing (957 assertions) in the multi-tenant suite; 228 tests (760 assertions) in the single-tenant suite
 
 ---
 
